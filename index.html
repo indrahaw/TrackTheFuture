@@ -335,8 +335,22 @@
         <!-- ################ KOLOM KIRI: INPUT & EVALUASI ################ -->
         <div class="space-y-6 lg:col-span-5">
 
+          <!-- Panel kiri: Input & Catatan | Jadwal Belajar -->
+          <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-100">
+            <button type="button" @click="panelKiri = 'input'"
+              class="rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-300"
+              :class="panelKiri === 'input' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'">Input &amp; Catatan</button>
+            <button type="button" @click="panelKiri = 'jadwal'"
+              class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition duration-300"
+              :class="panelKiri === 'jadwal' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'">
+              <span>Jadwal Belajar</span>
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums"
+                :class="panelKiri === 'jadwal' ? 'bg-white/20 text-white' : 'bg-indigo-50 text-indigo-600'" x-text="jadwalRingkas"></span>
+            </button>
+          </div>
+
           <!-- Tab kategori -->
-          <div class="grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-100">
+          <div x-show="!modeJadwal" class="grid grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-100">
             <template x-for="k in KEY_KATEGORI" :key="k">
               <button type="button" @click="kategori = k"
                 class="rounded-xl px-2 py-2.5 text-center transition duration-300"
@@ -348,7 +362,7 @@
           </div>
 
           <!-- Sub-tab UTBK & SKD: Input Tryout | Quiz | Buku Catatan -->
-          <div x-show="punyaCatatan" x-transition.opacity.duration.300ms
+          <div x-show="punyaCatatan && !modeJadwal" x-transition.opacity.duration.300ms
             class="grid grid-cols-3 gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
             <button type="button" @click="subView = 'tryout'"
               class="rounded-lg px-2 py-2 text-sm font-semibold transition duration-300"
@@ -362,7 +376,7 @@
           </div>
 
           <!-- Form -->
-          <section x-show="!modeCatatan && !modeQuiz" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
+          <section x-show="!modeJadwal && !modeCatatan && !modeQuiz" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
             <h2 class="mb-5 text-base font-semibold text-slate-900" x-text="kategori === 'JASMANI' ? 'Input Nilai Jasmani' : 'Input Tryout ' + kt"></h2>
 
             <!-- ======== Bagian tryout (UTBK / SKD) ======== -->
@@ -552,6 +566,81 @@
               class="mt-6 w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-300 hover:bg-indigo-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-indigo-200 active:scale-[.99]">
               Simpan Hasil
             </button>
+          </section>
+
+          <!-- ============ JADWAL BELAJAR ============ -->
+          <section x-show="modeJadwal" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <h2 class="text-base font-semibold text-slate-900">Jadwal Belajar</h2>
+              <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold tabular-nums text-indigo-600" x-text="jadwalRingkas + ' selesai'"></span>
+            </div>
+            <div class="mb-5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div class="h-full rounded-full bg-emerald-500 transition-all duration-500" :style="'width:' + jadwalPersen + '%'"></div>
+            </div>
+
+            <!-- Form tambah jadwal -->
+            <form @submit.prevent="tambahJadwal()" class="space-y-3 rounded-xl bg-slate-50/70 p-4 ring-1 ring-slate-100" novalidate>
+              <div>
+                <label for="jdJudul" class="mb-1.5 block text-sm font-medium text-slate-700">Judul / Topik Belajar</label>
+                <input id="jdJudul" type="text" maxlength="100" x-model="jadwalForm.judul" placeholder="Contoh: Latihan Soal Penalaran Umum"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="jdTanggal" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal</label>
+                  <input id="jdTanggal" type="date" x-model="jadwalForm.tanggal" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" />
+                </div>
+                <div>
+                  <label for="jdTag" class="mb-1.5 block text-sm font-medium text-slate-700">Kategori <span class="font-normal text-slate-400">(opsional)</span></label>
+                  <select id="jdTag" x-model="jadwalForm.tag" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100">
+                    <option value="">Tanpa kategori</option>
+                    <template x-for="t in TAG_JADWAL" :key="t"><option :value="t" x-text="t"></option></template>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label for="jdCatatan" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan Singkat <span class="font-normal text-slate-400">(opsional)</span></label>
+                <textarea id="jdCatatan" rows="2" maxlength="300" x-model="jadwalForm.catatan" placeholder="Detail materi atau target sesi belajar…"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-y"></textarea>
+              </div>
+              <p x-show="errorJadwal" x-transition.opacity.duration.300ms class="rounded-xl bg-rose-50 px-4 py-2.5 text-sm text-rose-600 ring-1 ring-rose-100" x-text="errorJadwal"></p>
+              <button type="submit"
+                class="w-full rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition duration-300 hover:bg-indigo-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-indigo-200 active:scale-[.99]">Tambah Jadwal</button>
+            </form>
+
+            <!-- Filter -->
+            <div class="mb-3 mt-5 flex flex-wrap gap-1.5">
+              <template x-for="f in FILTER_JADWAL" :key="f.k">
+                <button type="button" @click="jadwalFilter = f.k"
+                  class="rounded-full px-3 py-1 text-xs font-semibold ring-1 transition duration-300"
+                  :class="jadwalFilter === f.k ? 'bg-slate-900 text-white ring-slate-900' : 'bg-white text-slate-500 ring-slate-200 hover:text-slate-800'" x-text="f.n"></button>
+              </template>
+            </div>
+
+            <!-- Daftar -->
+            <p x-show="jadwalTampil.length === 0"
+              class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-8 text-center text-sm text-slate-400"
+              x-text="jadwal.length === 0 ? 'Belum ada jadwal. Tambahkan jadwal belajar pertamamu di atas.' : 'Tidak ada jadwal pada filter ini.'"></p>
+            <div class="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
+              <template x-for="j in jadwalTampil" :key="j.id">
+                <div class="fade-in-up flex items-start gap-3 rounded-xl px-3.5 py-3 ring-1 transition duration-300"
+                  :class="j.selesai ? 'bg-slate-50 ring-slate-100' : (statusTanggal(j).kode === 'lewat' ? 'bg-rose-50/40 ring-rose-100' : 'bg-white ring-slate-100 hover:bg-slate-50/60')">
+                  <input type="checkbox" :checked="j.selesai" @change="toggleJadwal(j.id)" :aria-label="'Tandai selesai: ' + j.judul"
+                    class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-md border-slate-300 text-emerald-600 focus:ring-emerald-200" />
+                  <div class="min-w-0 flex-1">
+                    <p class="break-words text-sm font-semibold transition duration-300" :class="j.selesai ? 'text-slate-400 line-through' : 'text-slate-800'" x-text="j.judul"></p>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                      <span class="text-xs text-slate-400" x-text="formatTanggalJadwal(j.tanggal)"></span>
+                      <span x-show="statusTanggal(j).label" class="rounded-md px-1.5 py-0.5 text-[10px] font-bold" :class="statusTanggal(j).cls" x-text="statusTanggal(j).label"></span>
+                      <span x-show="j.tag" class="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500" x-text="j.tag"></span>
+                    </div>
+                    <p x-show="j.catatan" class="mt-1.5 whitespace-pre-wrap break-words text-xs" :class="j.selesai ? 'text-slate-300 line-through' : 'text-slate-500'" x-text="j.catatan"></p>
+                  </div>
+                  <button type="button" @click="hapusJadwal(j.id)" aria-label="Hapus jadwal" title="Hapus"
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 transition duration-300 hover:bg-rose-50 hover:text-rose-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
+                </div>
+              </template>
+            </div>
           </section>
 
           <!-- ============ PENCATAT QUIZ ============ -->
@@ -1065,12 +1154,24 @@
     // Penyimpanan per akun: profil (+foto) semua akun, riwayat per akun, catatan per akun, dan sesi aktif
     const ACCOUNTS_KEY   = 'ttf_accounts_v1';
     const RECORDS_PREFIX = 'ttf_records_';      // + accountId  -> { tryout: [], jasmani: [] }
+    const JADWAL_PREFIX  = 'ttf_jadwal_';       // + accountId  -> [ jadwal belajar ]
     const NOTES_PREFIX   = 'ttf_notes_';        // + accountId  -> [ catatan SKD ]
     const SESSION_KEY    = 'ttf_session_v1';    // activeSession: hanya ini yang dihapus saat Keluar
     // Kunci versi sebelumnya (satu pengguna) -> dipindahkan ke akun pertama yang dibuat
     const LEGACY_DATA_KEY   = 'tryout-score-tracker:v2';
     const LEGACY_PROFIL_KEY = 'tryout-score-tracker:profil';
     const LEGACY_FLAG_KEY   = 'ttf_legacy_migrated_v1';
+
+    const TAG_JADWAL = ['UTBK', 'SKD', 'Jasmani', 'Umum'];
+    const FILTER_JADWAL = [{ k: 'semua', n: 'Semua' }, { k: 'belum', n: 'Belum Selesai' }, { k: 'selesai', n: 'Selesai' }];
+    const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const tanggalValid = (iso) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+      if (!m) return false;
+      const d = new Date(+m[1], +m[2] - 1, +m[3]);
+      return d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 && d.getDate() === +m[3];
+    };
 
     const KEY_KATEGORI = ['UTBK', 'SKD', 'JASMANI'];
     const KEY_FILTER   = [...KEY_KATEGORI, 'QUIZ'];
@@ -1432,7 +1533,7 @@
       let timerCatatan = null, timerHapus = null, kotorId = null, rentang = null;   // buku catatan
 
       return {
-        KEY_KATEGORI, KEY_FILTER, LABEL, DESKRIPSI, KATEGORI, METODE,
+        TAG_JADWAL, FILTER_JADWAL, KEY_KATEGORI, KEY_FILTER, LABEL, DESKRIPSI, KATEGORI, METODE,
 
         /* ---------- State ---------- */
         profil: null,                // akun aktif (null = belum masuk)
@@ -1467,6 +1568,13 @@
         hapusCatatanPending: null,
         formatAktif: { bold: false, italic: false, underline: false, strike: false, ul: false, ol: false, kiri: false, tengah: false, kanan: false, rata: false },
 
+        // Jadwal Belajar
+        panelKiri: 'input',               // 'input' | 'jadwal'
+        jadwal: [],
+        jadwalFilter: 'semua',
+        jadwalForm: { judul: '', tanggal: hariIniISO(), tag: '', catatan: '' },
+        errorJadwal: '',
+
         // Install App (PWA)
         terpasang: false, bisaInstall: false, modalInstall: false, tabInstall: 'pc', protoLokal: false,
 
@@ -1489,6 +1597,13 @@
             this.flushCatatan();
             this.catatanLabelFilter = 'SEMUA';
             this.quizForm.tag = '';
+            this.filterRiwayat = this.modeQuiz ? 'QUIZ' : this.kategori;
+            if (this.modeCatatan) this.pilihAwalCatatan();
+            this.$nextTick(() => this.updateChart());
+          });
+          this.$watch('panelKiri', () => {
+            this.error = ''; this.errorJadwal = '';
+            this.flushCatatan();
             this.filterRiwayat = this.modeQuiz ? 'QUIZ' : this.kategori;
             if (this.modeCatatan) this.pilihAwalCatatan();
             this.$nextTick(() => this.updateChart());
@@ -1599,12 +1714,15 @@
           this.profil = { ...akun };
           this.data = this.muatRecords(akun.id);
           this.catatan = this.muatCatatan(akun.id);
+          this.jadwal = this.muatJadwal(akun.id);
         },
         resetFormState() {
           this.form = { UTBK: buatFormTryout('UTBK'), SKD: buatFormTryout('SKD') };
           this.jasmaniForm = buatFormJasmani();
           this.error = ''; this.konfirmasi = false; this.modalProfil = false;
           this.catatanAktifId = null; this.subView = 'tryout'; this.catatanLabelFilter = 'SEMUA';
+          this.panelKiri = 'input'; this.jadwalFilter = 'semua'; this.errorJadwal = '';
+          this.jadwalForm = { judul: '', tanggal: hariIniISO(), tag: '', catatan: '' };
           this.catatanStatus = ''; this.hapusCatatanPending = null;
           this.kategori = 'UTBK'; this.filterRiwayat = 'UTBK';
         },
@@ -1622,6 +1740,7 @@
           this.sesiMetode = metode;
           this.data = this.muatRecords(aktif.id);
           this.catatan = this.muatCatatan(aktif.id);
+          this.jadwal = this.muatJadwal(aktif.id);
           const dipindah = this.migrasiLegacy(baru);
           this.resetFormState();
           this.muatKeEditor();
@@ -1722,7 +1841,7 @@
           try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
           this.profil = null; this.sesiMetode = '';
           this.data = { tryout: [], jasmani: [], quiz: [] };
-          this.catatan = [];
+          this.catatan = []; this.jadwal = [];
           this.resetFormState();
           this.muatKeEditor();
           this.authMetode = 'google'; this.authLangkah = 'identitas'; this.authForm = authKosong(); this.authAkunBaru = null;
@@ -1744,6 +1863,7 @@
           }
           if (!this.profil) return;
           if (e.key === SESSION_KEY && !e.newValue) { this.keluar(); return; }      // keluar di tab lain
+          if (e.key === JADWAL_PREFIX + this.profil.id) { this.jadwal = this.muatJadwal(this.profil.id); return; }
           if (e.key === RECORDS_PREFIX + this.profil.id) {
             this.data = this.rapikanRecords(parseAman(e.newValue));
             this.updateChart();
@@ -2067,8 +2187,75 @@
           return ok;
         },
 
+        /* ================= JADWAL BELAJAR ================= */
+        get jadwalSelesai() { return this.jadwal.filter(j => j.selesai).length; },
+        get jadwalRingkas() { return this.jadwalSelesai + '/' + this.jadwal.length; },
+        get jadwalPersen() { return this.jadwal.length ? Math.round(this.jadwalSelesai / this.jadwal.length * 100) : 0; },
+        get jadwalTampil() {
+          const f = this.jadwalFilter;
+          return this.jadwal
+            .filter(j => f === 'semua' || (f === 'selesai' ? j.selesai : !j.selesai))
+            .sort((a, b) => a.tanggal.localeCompare(b.tanggal) || a.dibuat.localeCompare(b.dibuat));   // tanggal terdekat di atas
+        },
+        formatTanggalJadwal(iso) {
+          const [y, m, d] = iso.split('-').map(Number);
+          return NAMA_HARI[new Date(y, m - 1, d).getDay()] + ', ' + d + ' ' + NAMA_BULAN[m - 1] + ' ' + y;
+        },
+        // Penanda: Hari ini / Besok / Terlewat (hanya bila belum dicentang)
+        statusTanggal(j) {
+          const hari = hariIniISO();
+          if (j.selesai) return { kode: 'selesai', label: j.tanggal === hari ? 'Hari ini' : '', cls: 'bg-slate-100 text-slate-400' };
+          if (j.tanggal < hari) return { kode: 'lewat', label: 'Terlewat', cls: 'bg-rose-50 text-rose-600' };
+          if (j.tanggal === hari) return { kode: 'hari', label: 'Hari ini', cls: 'bg-indigo-50 text-indigo-600' };
+          const b = new Date(); b.setDate(b.getDate() + 1);
+          const besok = `${b.getFullYear()}-${String(b.getMonth() + 1).padStart(2, '0')}-${String(b.getDate()).padStart(2, '0')}`;
+          if (j.tanggal === besok) return { kode: 'besok', label: 'Besok', cls: 'bg-amber-50 text-amber-700' };
+          return { kode: 'nanti', label: '', cls: '' };
+        },
+        muatJadwal(id) {
+          const d = bacaJSON(JADWAL_PREFIX + id, []);
+          return (Array.isArray(d) ? d : [])
+            .filter(j => j && typeof j === 'object' && typeof j.id === 'string' && typeof j.judul === 'string' && tanggalValid(j.tanggal))
+            .map(j => ({
+              id: j.id, judul: j.judul.slice(0, 100), tanggal: j.tanggal,
+              tag: TAG_JADWAL.includes(j.tag) ? j.tag : '',
+              catatan: String(j.catatan || '').slice(0, 300),
+              selesai: j.selesai === true, dibuat: j.dibuat || new Date().toISOString()
+            }));
+        },
+        simpanJadwal() {
+          if (!this.profil) return false;
+          const ok = tulisJSON(JADWAL_PREFIX + this.profil.id, this.jadwal);
+          if (!ok) this.tampilToast('⚠ Gagal menyimpan jadwal (penyimpanan penuh atau diblokir)');
+          return ok;
+        },
+        tambahJadwal() {
+          this.errorJadwal = '';
+          const f = this.jadwalForm, judul = f.judul.trim();
+          if (!judul) { this.errorJadwal = 'Judul / topik belajar wajib diisi.'; return; }
+          if (!tanggalValid(f.tanggal)) { this.errorJadwal = 'Tanggal wajib diisi dengan benar.'; return; }
+          this.jadwal.push({
+            id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            judul, tanggal: f.tanggal, tag: TAG_JADWAL.includes(f.tag) ? f.tag : '',
+            catatan: f.catatan.trim(), selesai: false, dibuat: new Date().toISOString()
+          });
+          const ok = this.simpanJadwal();
+          this.jadwalForm.judul = ''; this.jadwalForm.catatan = '';           // siap menambah jadwal berikutnya (tanggal & kategori dipertahankan)
+          if (ok) this.tampilToast('Jadwal ditambahkan ✓');
+        },
+        toggleJadwal(id) {
+          const j = this.jadwal.find(x => x.id === id);
+          if (!j) return;
+          j.selesai = !j.selesai;
+          this.simpanJadwal();
+        },
+        hapusJadwal(id) {
+          this.jadwal = this.jadwal.filter(j => j.id !== id);
+          if (this.simpanJadwal()) this.tampilToast('Jadwal dihapus');
+        },
+
         /* ================= PENCATAT QUIZ ================= */
-        get modeQuiz() { return this.punyaCatatan && this.subView === 'quiz'; },
+        get modeQuiz() { return !this.modeJadwal && this.punyaCatatan && this.subView === 'quiz'; },
         // Hasil langsung dari input; null selama salah satu kolom masih kosong (status netral)
         get quizLive() {
           const f = this.quizForm;
@@ -2096,7 +2283,8 @@
 
         /* ================= BUKU CATATAN SKD ================= */
         get punyaCatatan() { return this.kategori === 'SKD' || this.kategori === 'UTBK'; },
-        get modeCatatan() { return this.punyaCatatan && this.subView === 'catatan'; },
+        get modeJadwal() { return this.panelKiri === 'jadwal'; },
+        get modeCatatan() { return !this.modeJadwal && this.punyaCatatan && this.subView === 'catatan'; },
         get labelKat() { return LABEL_KAT[this.kategori] || LABEL_KAT.SKD; },
         warnaLabel(l) { return WARNA_LABEL[l] || PALET_LABEL[0]; },
         get catatanAktif() { return this.catatan.find(c => c.id === this.catatanAktifId) || null; },
