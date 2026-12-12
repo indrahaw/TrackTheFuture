@@ -356,27 +356,30 @@
                 class="rounded-xl px-2 py-2.5 text-center transition duration-300"
                 :class="kategori === k ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'">
                 <span class="block text-sm font-semibold" x-text="LABEL[k]"></span>
-                <span class="block text-[11px]" :class="kategori === k ? 'text-indigo-100' : 'text-slate-400'" x-text="DESKRIPSI[k]"></span>
+                <span class="block text-[10px] leading-tight sm:text-[11px]" :class="kategori === k ? 'text-indigo-100' : 'text-slate-400'" x-text="DESKRIPSI[k]"></span>
               </button>
             </template>
           </div>
 
           <!-- Sub-tab UTBK & SKD: Input Tryout | Quiz | Buku Catatan -->
           <div x-show="punyaCatatan && !modeJadwal" x-transition.opacity.duration.300ms
-            class="grid grid-cols-3 gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
+            :class="kategori === 'SKD' ? 'grid-cols-4' : 'grid-cols-3'" class="grid gap-1 rounded-xl bg-white p-1 shadow-sm ring-1 ring-slate-100">
             <button type="button" @click="subView = 'tryout'"
-              class="rounded-lg px-2 py-2 text-sm font-semibold transition duration-300"
+              class="rounded-lg px-1 py-2 text-xs font-semibold sm:px-2 sm:text-sm transition duration-300"
               :class="subView === 'tryout' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'">Input Tryout</button>
+            <button type="button" x-show="kategori === 'SKD'" @click="subView = 'lanjutan'"
+              class="rounded-lg px-1 py-2 text-xs font-semibold transition duration-300 sm:px-2 sm:text-sm"
+              :class="subView === 'lanjutan' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'">Tes Lanjutan</button>
             <button type="button" @click="subView = 'quiz'"
-              class="rounded-lg px-2 py-2 text-sm font-semibold transition duration-300"
+              class="rounded-lg px-1 py-2 text-xs font-semibold sm:px-2 sm:text-sm transition duration-300"
               :class="subView === 'quiz' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'">Quiz</button>
             <button type="button" @click="subView = 'catatan'"
-              class="rounded-lg px-2 py-2 text-sm font-semibold transition duration-300"
+              class="rounded-lg px-1 py-2 text-xs font-semibold sm:px-2 sm:text-sm transition duration-300"
               :class="subView === 'catatan' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'">Buku Catatan</button>
           </div>
 
           <!-- Form -->
-          <section x-show="!modeJadwal && !modeCatatan && !modeQuiz" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
+          <section x-show="!modeJadwal && !modeCatatan && !modeQuiz && !modeLanjutan" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
             <h2 class="mb-5 text-base font-semibold text-slate-900" x-text="kategori === 'JASMANI' ? 'Input Nilai Jasmani' : 'Input Tryout ' + kt"></h2>
 
             <!-- ======== Bagian tryout (UTBK / SKD) ======== -->
@@ -641,6 +644,64 @@
                 </div>
               </template>
             </div>
+          </section>
+
+          <!-- ============ TES LANJUTAN ============ -->
+          <section x-show="modeLanjutan" class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
+            <div class="mb-5">
+              <h2 class="text-base font-semibold text-slate-900">Tes Lanjutan <span class="text-indigo-600">Kedinasan</span></h2>
+              <p class="mt-0.5 text-xs text-slate-400">Masukkan nilai langsung dan target kelulusanmu sendiri, tanpa rumus.</p>
+            </div>
+            <div>
+              <label for="tlNama" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Tryout / Tes Lanjutan</label>
+              <input id="tlNama" type="text" maxlength="80" x-model="lanjutanForm.nama" placeholder="Contoh: TPA / TBI, Psikotes"
+                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100" />
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div>
+                <label for="tlNilai" class="mb-1.5 block text-sm font-medium text-slate-700">Nilai</label>
+                <input id="tlNilai" type="number" inputmode="decimal" min="0" step="any" x-model="lanjutanForm.nilai" placeholder="0"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 text-center" />
+              </div>
+              <div>
+                <label for="tlTarget" class="mb-1.5 block text-sm font-medium text-slate-700">Target</label>
+                <input id="tlTarget" type="number" inputmode="decimal" min="0" step="any" x-model="lanjutanForm.target" placeholder="0"
+                  class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 text-center" />
+              </div>
+            </div>
+            <div class="mt-4">
+              <label for="tlEval" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan Evaluasi <span class="font-normal text-slate-400">(opsional)</span></label>
+              <textarea id="tlEval" rows="3" x-model="lanjutanForm.evaluasi" placeholder="Apa yang sudah bagus, dan apa yang perlu diperbaiki?"
+                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition duration-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 resize-y"></textarea>
+            </div>
+
+            <!-- Status: netral -->
+            <div class="mt-5" x-show="!lanjutanLive" x-transition.opacity.duration.300ms>
+              <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center text-sm text-slate-400">Isi nilai dan target untuk melihat status.</div>
+            </div>
+            <!-- Status: hasil -->
+            <div class="mt-5" x-show="lanjutanLive" x-transition.opacity.duration.300ms>
+              <template x-for="q in (lanjutanLive ? [lanjutanLive] : [])" :key="q.label">
+                <div class="fade-in-up rounded-xl bg-slate-50 px-4 py-4 text-center ring-1 ring-slate-100">
+                  <p class="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">Status</p>
+                  <span class="badge-pulse inline-flex items-center gap-2.5 rounded-full px-5 py-2 text-sm font-bold tracking-wide ring-1" :class="q.tema.badge">
+                    <span class="relative flex h-2.5 w-2.5">
+                      <span class="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" :class="q.tema.dot"></span>
+                      <span class="relative inline-flex h-2.5 w-2.5 rounded-full" :class="q.tema.dot"></span>
+                    </span>
+                    <span x-text="q.label"></span>
+                  </span>
+                  <p class="mt-3 text-sm text-slate-600" x-text="q.pesan"></p>
+                </div>
+              </template>
+            </div>
+
+            <p x-show="error" x-transition.opacity.duration.300ms
+              class="mt-4 rounded-xl bg-rose-50 px-4 py-2.5 text-sm text-rose-600 ring-1 ring-rose-100" x-text="error"></p>
+            <button type="button" @click="simpanLanjutan()"
+              class="mt-6 w-full rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-300 hover:bg-indigo-700 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-indigo-200 active:scale-[.99]">
+              Simpan Hasil Tes Lanjutan
+            </button>
           </section>
 
           <!-- ============ PENCATAT QUIZ ============ -->
@@ -908,7 +969,7 @@
           <!-- Grafik -->
           <section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition duration-300 hover:shadow-md">
             <div class="mb-5 flex items-center justify-between">
-              <h2 class="text-base font-semibold text-slate-900">Grafik Perkembangan <span class="text-indigo-600" x-text="LABEL[kategori] + (modeQuiz ? ' Quiz' : '')"></span></h2>
+              <h2 class="text-base font-semibold text-slate-900">Grafik Perkembangan <span class="text-indigo-600" x-text="judulGrafik"></span></h2>
               <span class="inline-flex items-center gap-1.5 text-xs text-slate-400">
                 <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span></span>
                 Live
@@ -916,7 +977,7 @@
             </div>
 
             <div class="mb-5 grid grid-cols-3 divide-x divide-slate-100 rounded-xl bg-slate-50 py-3 text-center ring-1 ring-slate-100">
-              <div><p class="text-xs text-slate-400" x-text="kategori === 'JASMANI' ? 'Jumlah Sesi' : modeQuiz ? 'Jumlah Quiz' : 'Jumlah Tryout'"></p><p class="mt-0.5 text-lg font-semibold tabular-nums" x-text="dataKategori.length"></p></div>
+              <div><p class="text-xs text-slate-400" x-text="kategori === 'JASMANI' ? 'Jumlah Sesi' : modeQuiz ? 'Jumlah Quiz' : modeLanjutan ? 'Jumlah Tes' : 'Jumlah Tryout'"></p><p class="mt-0.5 text-lg font-semibold tabular-nums" x-text="dataKategori.length"></p></div>
               <div><p class="text-xs text-slate-400">Rata-rata</p><p class="mt-0.5 text-lg font-semibold tabular-nums" x-text="statsKategori.avg"></p></div>
               <div><p class="text-xs text-slate-400">Tertinggi</p><p class="mt-0.5 text-lg font-semibold tabular-nums" x-text="statsKategori.max"></p></div>
             </div>
@@ -925,7 +986,7 @@
               <canvas id="chartUtama"></canvas>
               <div x-show="dataKategori.length === 0" x-transition.opacity.duration.300ms
                 class="absolute inset-0 flex items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white/90 px-6 text-center text-sm text-slate-400">
-                Grafik akan muncul setelah kamu menyimpan data <span class="mx-1 font-medium" x-text="LABEL[kategori] + (modeQuiz ? ' Quiz' : '')"></span> pertama.
+                Grafik akan muncul setelah kamu menyimpan data <span class="mx-1 font-medium" x-text="judulGrafik"></span> pertama.
               </div>
             </div>
           </section>
@@ -1162,7 +1223,7 @@
     const LEGACY_PROFIL_KEY = 'tryout-score-tracker:profil';
     const LEGACY_FLAG_KEY   = 'ttf_legacy_migrated_v1';
 
-    const TAG_JADWAL = ['UTBK', 'SKD', 'Jasmani', 'Umum'];
+    const TAG_JADWAL = ['UTBK', 'SKD', 'Jasmani', 'Umum', 'TES LANJUTAN'];
     const FILTER_JADWAL = [{ k: 'semua', n: 'Semua' }, { k: 'belum', n: 'Belum Selesai' }, { k: 'selesai', n: 'Selesai' }];
     const NAMA_HARI = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     const NAMA_BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -1174,9 +1235,9 @@
     };
 
     const KEY_KATEGORI = ['UTBK', 'SKD', 'JASMANI'];
-    const KEY_FILTER   = [...KEY_KATEGORI, 'QUIZ'];
-    const LABEL     = { UTBK: 'UTBK', SKD: 'SKD', JASMANI: 'Jasmani', QUIZ: 'Quiz' };
-    const DESKRIPSI = { UTBK: 'TPS + Literasi', SKD: 'TWK · TIU · TKP', JASMANI: 'Latihan fisik' };
+    const KEY_FILTER   = [...KEY_KATEGORI, 'QUIZ', 'LANJUTAN'];
+    const LABEL     = { UTBK: 'UTBK', SKD: 'KEDINASAN', JASMANI: 'Jasmani', QUIZ: 'Quiz', LANJUTAN: 'Tes Lanjutan' };
+    const DESKRIPSI = { UTBK: 'TPS + Literasi', SKD: 'TWK · TIU · TKP · TES LANJUTAN', JASMANI: 'Latihan fisik' };
 
     const SKD_SUBTES = [
       { kode: 'twk', nama: 'Tes Wawasan Kebangsaan (TWK)',    singkat: 'TWK', pg: 65 },
@@ -1553,13 +1614,14 @@
         filterRiwayat: 'UTBK',       // 'SEMUA' | 'UTBK' | 'SKD' | 'JASMANI'
         form: { UTBK: buatFormTryout('UTBK'), SKD: buatFormTryout('SKD') },
         jasmaniForm: buatFormJasmani(),
-        data: { tryout: [], jasmani: [], quiz: [] },   // urut dari sesi pertama → terakhir
+        data: { tryout: [], jasmani: [], quiz: [], lanjutan: [] },   // urut dari sesi pertama → terakhir
         error: '', toast: '', konfirmasi: false, gagalSimpan: false,
 
         // Buku Catatan SKD
         FONT_CATATAN, UKURAN_CATATAN, WARNA_TEKS, WARNA_STABILO, ALIGN_CATATAN,
-        subView: 'tryout',                // 'tryout' | 'quiz' | 'catatan' (UTBK & SKD)
+        subView: 'tryout',                // 'tryout' | 'quiz' | 'catatan' (UTBK & SKD) | 'lanjutan' (hanya SKD/Kedinasan)
         quizForm: { nama: '', tag: '', benar: '', soal: '', evaluasi: '' },
+        lanjutanForm: { nama: '', nilai: '', target: '', evaluasi: '' },
         catatan: [],
         catatanAktifId: null,
         catatanLabelFilter: 'SEMUA',
@@ -1597,21 +1659,21 @@
             this.flushCatatan();
             this.catatanLabelFilter = 'SEMUA';
             this.quizForm.tag = '';
-            this.filterRiwayat = this.modeQuiz ? 'QUIZ' : this.kategori;
+            if (this.kategori !== 'SKD' && this.subView === 'lanjutan') this.subView = 'tryout';
+            this.filterRiwayat = this.filterOtomatis;
             if (this.modeCatatan) this.pilihAwalCatatan();
             this.$nextTick(() => this.updateChart());
           });
           this.$watch('panelKiri', () => {
             this.error = ''; this.errorJadwal = '';
             this.flushCatatan();
-            this.filterRiwayat = this.modeQuiz ? 'QUIZ' : this.kategori;
+            this.filterRiwayat = this.filterOtomatis;
             if (this.modeCatatan) this.pilihAwalCatatan();
             this.$nextTick(() => this.updateChart());
           });
           this.$watch('subView', (v) => {
             this.error = '';
-            if (v === 'quiz') this.filterRiwayat = 'QUIZ';
-            else if (this.filterRiwayat === 'QUIZ') this.filterRiwayat = this.kategori;
+            this.filterRiwayat = this.filterOtomatis;
             this.$nextTick(() => this.updateChart());
             if (v !== 'catatan') { this.flushCatatan(); return; }
             this.pilihAwalCatatan();
@@ -1719,6 +1781,8 @@
         resetFormState() {
           this.form = { UTBK: buatFormTryout('UTBK'), SKD: buatFormTryout('SKD') };
           this.jasmaniForm = buatFormJasmani();
+          this.lanjutanForm = { nama: '', nilai: '', target: '', evaluasi: '' };
+          this.quizForm = { nama: '', tag: '', benar: '', soal: '', evaluasi: '' };
           this.error = ''; this.konfirmasi = false; this.modalProfil = false;
           this.catatanAktifId = null; this.subView = 'tryout'; this.catatanLabelFilter = 'SEMUA';
           this.panelKiri = 'input'; this.jadwalFilter = 'semua'; this.errorJadwal = '';
@@ -1840,7 +1904,7 @@
           this.flushCatatan();
           try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
           this.profil = null; this.sesiMetode = '';
-          this.data = { tryout: [], jasmani: [], quiz: [] };
+          this.data = { tryout: [], jasmani: [], quiz: [], lanjutan: [] };
           this.catatan = []; this.jadwal = [];
           this.resetFormState();
           this.muatKeEditor();
@@ -2062,10 +2126,10 @@
         },
 
         /* ================= RIWAYAT ================= */
-        statusEntri(h) { return h.kategori === 'QUIZ' ? statusQuiz(h) : h.kategori === 'JASMANI' ? statusJasmani(h) : statusTryout(h); },
+        statusEntri(h) { return h.kategori === 'LANJUTAN' ? bandingkanTarget(h.total, h.target) : h.kategori === 'QUIZ' ? statusQuiz(h) : h.kategori === 'JASMANI' ? statusJasmani(h) : statusTryout(h); },
 
         get semuaRiwayat() {
-          return [...this.data.tryout, ...this.data.jasmani, ...this.data.quiz]
+          return [...this.data.tryout, ...this.data.jasmani, ...this.data.quiz, ...this.data.lanjutan]
             .sort((a, b) => b.tanggal.localeCompare(a.tanggal));   // terbaru di atas
         },
         get riwayatTampil() {
@@ -2074,6 +2138,7 @@
             : this.semuaRiwayat.filter(h => h.kategori === this.filterRiwayat);
         },
         rincian(h) {
+          if (h.kategori === 'LANJUTAN') return [{ label: 'Nilai', nilai: h.total, gagal: false }];
           if (h.kategori === 'QUIZ') {
             const r = [{ label: 'Benar / Soal', teks: h.benar + ' / ' + h.soal, gagal: false }];
             if (h.tag) r.unshift({ label: 'Subtes', teks: h.tag, gagal: false });
@@ -2088,6 +2153,14 @@
           }));
         },
         statCells(h) {
+          if (h.kategori === 'LANJUTAN') {
+            const sel = h.total - h.target;
+            return [
+              { l: 'Nilai', v: fmtNum(h.total) },
+              { l: 'Target', v: fmtNum(h.target) },
+              { l: 'Selisih', v: (sel >= 0 ? '+' : '−') + fmtNum(Math.abs(sel)), c: sel >= 0 ? 'text-emerald-600' : 'text-rose-500' }
+            ];
+          }
           if (h.kategori === 'QUIZ') {
             const lulus = statusQuiz(h).label === 'LULUS';
             return [
@@ -2124,7 +2197,8 @@
         },
 
         hapusEntri(h) {
-          if (h.kategori === 'QUIZ') this.data.quiz = this.data.quiz.filter(x => x.id !== h.id);
+          if (h.kategori === 'LANJUTAN') this.data.lanjutan = this.data.lanjutan.filter(x => x.id !== h.id);
+          else if (h.kategori === 'QUIZ') this.data.quiz = this.data.quiz.filter(x => x.id !== h.id);
           else if (h.kategori === 'JASMANI') this.data.jasmani = this.data.jasmani.filter(x => x.id !== h.id);
           else this.data.tryout = this.data.tryout.filter(x => x.id !== h.id);
           this.simpanData();
@@ -2132,12 +2206,13 @@
         },
         get labelHapusSemua() {
           return this.filterRiwayat === 'SEMUA'
-            ? 'seluruh riwayat (UTBK, SKD, Jasmani, dan Quiz)'
+            ? 'seluruh riwayat (UTBK, Kedinasan, Jasmani, Quiz, dan Tes Lanjutan)'
             : `semua riwayat ${LABEL[this.filterRiwayat]}`;
         },
         hapusSemua() {
           const k = this.filterRiwayat;
-          if (k === 'SEMUA') { this.data.tryout = []; this.data.jasmani = []; this.data.quiz = []; }
+          if (k === 'SEMUA') { this.data.tryout = []; this.data.jasmani = []; this.data.quiz = []; this.data.lanjutan = []; }
+          else if (k === 'LANJUTAN') this.data.lanjutan = [];
           else if (k === 'QUIZ') this.data.quiz = [];
           else if (k === 'JASMANI') this.data.jasmani = [];
           else this.data.tryout = this.data.tryout.filter(e => e.kategori !== k);
@@ -2148,6 +2223,7 @@
 
         /* ================= STATISTIK & PENYIMPANAN ================= */
         get dataKategori() {
+          if (this.modeLanjutan) return this.data.lanjutan;
           if (this.modeQuiz) return this.data.quiz.filter(e => e.mapel === this.kategori);
           return this.kategori === 'JASMANI'
             ? this.data.jasmani.filter(e => e.gender)     // data format lama (skala berbeda) tidak ikut grafik & statistik
@@ -2175,7 +2251,10 @@
             .filter(e => ok(e) && e.kategori === 'QUIZ' && (e.mapel === 'UTBK' || e.mapel === 'SKD')
               && Number.isInteger(e.benar) && Number.isInteger(e.soal) && e.soal > 0 && e.benar >= 0 && e.benar <= e.soal)
             .map(e => ({ ...e, persen: Math.round((e.benar / e.soal) * 10000) / 100, total: Math.round((e.benar / e.soal) * 10000) / 100, target: BATAS_QUIZ, passing: BATAS_QUIZ }));
-          return { tryout, jasmani, quiz };
+          const lanjutan = (Array.isArray(d && d.lanjutan) ? d.lanjutan : [])
+            .filter(e => ok(e) && e.kategori === 'LANJUTAN' && Number.isFinite(e.total) && Number.isFinite(e.target) && e.total >= 0 && e.target > 0)
+            .map(e => ({ ...e, nama: String(e.nama || 'Tes Lanjutan').slice(0, 80), passing: 0 }));
+          return { tryout, jasmani, quiz, lanjutan };
         },
         muatRecords(id) { return this.rapikanRecords(bacaJSON(RECORDS_PREFIX + id, null)); },
         // Simpan riwayat milik akun aktif
@@ -2252,6 +2331,35 @@
         hapusJadwal(id) {
           this.jadwal = this.jadwal.filter(j => j.id !== id);
           if (this.simpanJadwal()) this.tampilToast('Jadwal dihapus');
+        },
+
+        /* ================= TES LANJUTAN (KEDINASAN) ================= */
+        get modeLanjutan() { return !this.modeJadwal && this.kategori === 'SKD' && this.subView === 'lanjutan'; },
+        get filterOtomatis() { return this.modeQuiz ? 'QUIZ' : this.modeLanjutan ? 'LANJUTAN' : this.kategori; },
+        get judulGrafik() { return LABEL[this.kategori] + (this.modeQuiz ? ' Quiz' : this.modeLanjutan ? ' · Tes Lanjutan' : ''); },
+        // Status langsung: netral sampai nilai dan target sama-sama terisi angka valid
+        get lanjutanLive() {
+          const n = toNum(this.lanjutanForm.nilai), t = toNum(this.lanjutanForm.target);
+          if (isNaN(n) || isNaN(t) || n < 0 || t <= 0) return null;
+          return bandingkanTarget(n, t);
+        },
+        simpanLanjutan() {
+          this.error = '';
+          const f = this.lanjutanForm, n = toNum(f.nilai), t = toNum(f.target);
+          if (isNaN(n)) { this.error = 'Nilai wajib diisi dengan angka.'; return; }
+          if (n < 0) { this.error = 'Nilai tidak boleh negatif.'; return; }
+          if (isNaN(t)) { this.error = 'Target wajib diisi dengan angka.'; return; }
+          if (t <= 0) { this.error = 'Target harus lebih dari 0.'; return; }
+          this.data.lanjutan.push({
+            id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+            kategori: 'LANJUTAN',
+            nama: f.nama.trim() || ('Tes Lanjutan #' + (this.data.lanjutan.length + 1)),
+            total: n, target: t, passing: 0,
+            tanggal: new Date().toISOString(), evaluasi: f.evaluasi.trim()
+          });
+          this.simpanData();
+          this.lanjutanForm = { nama: '', nilai: '', target: '', evaluasi: '' };      // reset otomatis
+          this.konfirmasiSimpan('Hasil tes lanjutan tersimpan ✓');
         },
 
         /* ================= PENCATAT QUIZ ================= */
@@ -2523,10 +2631,11 @@
           const list = this.dataKategori;
           const jasmani = this.kategori === 'JASMANI';
           const quiz = this.modeQuiz;
+          const lanjut = this.modeLanjutan;
           const [dsNilai, dsTarget, dsPassing] = chart.data.datasets;
 
           chart.data.labels = list.map(x => x.nama);
-          dsNilai.label = quiz ? 'Persentase Benar (%)' : this.kategori === 'UTBK' ? 'Nilai Akhir (rata-rata)'
+          dsNilai.label = quiz ? 'Persentase Benar (%)' : lanjut ? 'Nilai Tes Lanjutan' : this.kategori === 'UTBK' ? 'Nilai Akhir (rata-rata)'
                         : this.kategori === 'SKD' ? 'Nilai Total'
                         : 'Rata-rata Nilai Jasmani';
           dsNilai.data = list.map(x => x.total);
@@ -2536,7 +2645,7 @@
           chart.options.scales.y.max = (jasmani || quiz) ? 100 : undefined;     // jasmani & quiz selalu 0–100
 
           // Garis passing grade hanya untuk UTBK & SKD
-          const tanpaPassing = jasmani || quiz;
+          const tanpaPassing = jasmani || quiz || lanjut;
           dsPassing.omit = tanpaPassing;
           dsPassing.hidden = tanpaPassing;
           dsPassing.label = this.kategori === 'SKD' ? 'Passing Grade (total subtes)' : 'Passing Grade';
